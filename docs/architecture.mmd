@@ -1,0 +1,12 @@
+flowchart LR
+  SNAP["Daily full snapshot<br/>of source table"] --> STG[("staging table")]
+  STG --> HASH["hash tracked columns<br/>md5(name, email, city, segment)"]
+  HASH --> CMP{"compare with<br/>current dimension rows"}
+  DIM[("dim_customer<br/>sk, valid_from, valid_to, is_current")] --> CMP
+  CMP -->|"new key"| INS["insert current row"]
+  CMP -->|"hash changed"| CLOSE["close old row + insert new row"]
+  CMP -->|"missing from snapshot"| CLOSE2["close row"]
+  INS --> DIM
+  CLOSE --> DIM
+  CLOSE2 --> DIM
+  DIM --> FACT["fact join<br/>order_date between valid_from and valid_to"]

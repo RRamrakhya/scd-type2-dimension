@@ -1,0 +1,28 @@
+== Loading five daily full snapshots of 2,000 customers
+  2026-01-01: new=2000 changed=0 deleted=0 unchanged=0   dim rows=2000 (current=2000)
+  2026-01-02: new=20 changed=172 deleted=10 unchanged=1818   dim rows=2192 (current=2010)
+  2026-01-03: new=20 changed=176 deleted=10 unchanged=1824   dim rows=2388 (current=2020)
+  2026-01-04: new=20 changed=178 deleted=10 unchanged=1832   dim rows=2586 (current=2030)
+  2026-01-05: new=20 changed=178 deleted=10 unchanged=1842   dim rows=2784 (current=2040)
+
+== Idempotency / ordering guards
+  re-load of 2026-01-05 -> 2026-01-05: already loaded, skipped
+  out-of-order load rejected: snapshot 2025-12-31 is older than the latest loaded snapshot 2026-01-05
+  integrity problems: none
+
+== Version history of one customer that changed more than once
+   (79, 'Lille', 'consumer', '2026-01-01', '2026-01-02', 0)
+   (2006, 'Lille', 'small_business', '2026-01-02', '2026-01-03', 0)
+   (2198, 'Lille', 'consumer', '2026-01-03', '9999-12-31', 1)
+
+== Time travel: the dimension as of 2026-01-02 equals the snapshot received that day
+  reconstructed == original snapshot: True
+
+== Why it matters: revenue by city, attributed at order time vs. with today's city
+  city           as-of join (SCD2)   current-only join    difference
+  Bordeaux                 352,867             337,082       -15,785
+  Rennes                   332,689             335,134         2,445
+  Lyon                     326,679             327,246           567
+  Toulouse                 325,163             314,829       -10,334
+  Strasbourg               309,650             321,194        11,544
+  orders attributed to a different city by the two joins: 1,883 of 20,000
